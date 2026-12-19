@@ -1,0 +1,38 @@
+{
+  "name": "infeara-website",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "fonts": "node scripts/sync-fonts.mjs",
+    "test:unit": "node --test tests/staff-access.test.mjs tests/dashboard.test.mjs tests/core-services.test.mjs tests/blogs.test.mjs tests/admin-lists.test.mjs tests/resource-modules.test.mjs tests/admin-list-pages.test.mjs tests/blog-directory.test.mjs tests/seo-limits.test.mjs tests/indexing.test.mjs tests/seo-audit-fixes.test.mjs tests/legacy-redirects.test.mjs tests/hosting-region.test.mjs tests/database-move.test.mjs tests/careers.test.mjs tests/vercel-analytics.test.mjs tests/legal-wording.test.mjs tests/white-paper-layout.test.mjs tests/api-access.test.mjs tests/header-layout.test.mjs tests/indexnow.test.mjs tests/managed-it-landing.test.mjs tests/seo-aeo-report.test.mjs",
+    "test:http": "node --test tests/http-smoke.test.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:list": "playwright test --list"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.0",
+    "@vercel/analytics": "^2.0.1",
+    "next": "16.4.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource-variable/space-grotesk": "^5.3.0",
+    "@fontsource/manrope": "^5.3.0",
+    "@playwright/test": "^1.65.0",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.0"
+  }
+}

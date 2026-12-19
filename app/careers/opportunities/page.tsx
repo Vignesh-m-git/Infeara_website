@@ -1,0 +1,282 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ApplicationForm } from "@/components/site/ApplicationForm";
+import { CtaBand } from "@/components/site/CtaBand";
+import { Figure } from "@/components/site/Figure";
+import { PageFrame } from "@/components/site/PageFrame";
+import { PageHero } from "@/components/site/PageHero";
+import { figureImage } from "@/lib/site-images";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { SectionHeading } from "@/components/site/SectionHeading";
+import { listOpenRoles } from "@/lib/content";
+import { dayLabel, disciplines, employmentTypeLabel, locationLabel, rolePath, type Role } from "@/lib/content/careers";
+import { company } from "@/lib/content/site";
+import { pageMetadata } from "@/lib/metadata";
+import { SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = pageMetadata({
+  title: "IT Engineering Opportunities",
+  description:
+    "Review engineering and operations vacancies at Infeara in Chennai. If no role is listed, you can still submit a speculative application for the team to review.",
+  path: "/careers/opportunities",
+});
+
+// A list of the roles' own pages. The full JobPosting data is on each role's page, where the description
+// is, which is where search engines want it.
+function roleListSchema(roles: Role[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `Open roles at ${company.name}`,
+    itemListElement: roles.map((role, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: role.title,
+      url: `${SITE_URL}${rolePath(role.slug)}`,
+    })),
+  };
+}
+
+// The roles come from the admin (Admin → Careers) and the header menu lists the sub-services published
+// there, so refresh the page like the other public ones. A role whose closing day has passed drops out
+// within five minutes: the database stops returning it.
+export const revalidate = 300;
+
+export default async function OpportunitiesPage() {
+  const roles = await listOpenRoles();
+
+  return (
+    <PageFrame>
+      {roles.length > 0 ? <JsonLd data={roleListSchema(roles)} /> : null}
+
+      <PageHero
+        image={figureImage(4)}
+        eyebrow="Careers · Open roles"
+        title={roles.length > 0 ? "Open IT engineering roles." : "No open roles today. Share your interest."}
+        intro={
+          roles.length > 0
+            ? "Every role below is a live vacancy with a stated scope. If nothing matches today, the application form still reaches the engineering team."
+            : "No role is published today. The application form still reaches the engineering team, and speculative applications are read."
+        }
+        crumbs={[
+          { label: "Careers", href: "/careers" },
+          { label: "Opportunities", href: "/careers/opportunities" },
+        ]}
+        primary={{ label: "Apply now", href: "#apply" }}
+        secondary={{ label: "How we hire", href: "/careers" }}
+      />
+
+      {/* Overview */}
+      <section className="bg-ivory py-20 md:py-24">
+        <div className="shell grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
+          <div>
+            <SectionHeading
+              eyebrow="Overview"
+              title="A short list, kept honest."
+              intro="We publish a role only when the work, the level and the location are settled. Nothing here is a pipeline advertisement."
+            />
+
+            <div className="mt-9 grid gap-4 sm:grid-cols-3">
+              {[
+                { label: "Open roles", value: String(roles.length) },
+                { label: "Base", value: `${company.city}, India` },
+                { label: "Disciplines", value: String(disciplines.length) },
+              ].map((item) => (
+                <div key={item.label} className="border-t border-navy/15 pt-4">
+                  <p className="font-display text-[1.55rem] leading-none text-navy">{item.value}</p>
+                  <p className="mt-2 font-heading text-[10px] uppercase tracking-[0.18em] text-charcoal/55">
+                    {item.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-9 space-y-4 text-[0.96rem] leading-relaxed text-charcoal/75">
+              <p>
+                Infeara is a small technical company. Engineers here touch more of the stack than a
+                narrow specialism would allow: a firewall review, a restore test, a virtual host
+                upgrade, and the change note that makes the next person&apos;s job possible.
+              </p>
+              <p>
+                We are a virtual company with no office, and we travel to client sites where a task
+                needs physical access. Roles state their location, type and level rather than leaving
+                it to inference.
+              </p>
+            </div>
+
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+              {[
+                "Scope stated before you apply",
+                "Technical interviewers, not panels",
+                "Written terms and a clear start date",
+                "Feedback at every stage",
+              ].map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-3 border-t border-navy/10 pt-3 text-[0.88rem] leading-relaxed text-charcoal/75"
+                >
+                  <span aria-hidden="true" className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-blue/60" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <Figure
+            seed={137}
+            label="Open roles"
+            caption="The role list as published: each entry states the team, location, type and experience level before the application form."
+            className="lg:pt-2"
+          />
+        </div>
+      </section>
+
+      {/* Openings */}
+      <section id="openings" className="scroll-mt-28 border-y border-navy/10 bg-ivory py-20 md:py-24">
+        <div className="shell">
+          <SectionHeading
+            eyebrow="Openings"
+            title={roles.length > 0 ? "Current vacancies." : "No published vacancies."}
+            intro={
+              roles.length > 0
+                ? "Each role links to its full description and to the application form."
+                : "We do not have a published vacancy at this time. Applications still reach the team, and speculative ones are read."
+            }
+          />
+
+          {roles.length > 0 ? (
+            <ul className="mt-12 divide-y divide-navy/10 border-y border-navy/10">
+              {roles.map((role) => (
+                <li key={role.slug} id={role.slug} className="scroll-mt-28 py-7">
+                  <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start lg:gap-10">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <h3 className="font-heading text-[1.12rem] font-semibold text-navy">
+                          <Link href={rolePath(role.slug)} className="underline-offset-4 hover:underline">
+                            {role.title}
+                          </Link>
+                        </h3>
+                        <span className="rounded-sm border border-blue/30 px-2.5 py-1 font-heading text-[10px] uppercase tracking-[0.14em] text-blue">
+                          {role.team}
+                        </span>
+                      </div>
+
+                      <p className="mt-3 max-w-[52rem] text-[0.94rem] leading-relaxed text-charcoal/75">
+                        {role.summary}
+                      </p>
+
+                      <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 font-heading text-[10px] uppercase tracking-[0.16em] text-charcoal/55">
+                        <div className="flex gap-2">
+                          <dt>Location</dt>
+                          <dd className="text-charcoal/75">{locationLabel(role)}</dd>
+                        </div>
+                        <div className="flex gap-2">
+                          <dt>Type</dt>
+                          <dd className="text-charcoal/75">{employmentTypeLabel[role.type]}</dd>
+                        </div>
+                        {role.experience ? (
+                          <div className="flex gap-2">
+                            <dt>Experience</dt>
+                            <dd className="text-charcoal/75">{role.experience}</dd>
+                          </div>
+                        ) : null}
+                        {role.closesOn ? (
+                          <div className="flex gap-2">
+                            <dt>Apply by</dt>
+                            <dd className="text-charcoal/75">{dayLabel(role.closesOn)}</dd>
+                          </div>
+                        ) : null}
+                      </dl>
+                    </div>
+
+                    <div className="flex flex-wrap gap-3 lg:flex-col lg:items-stretch">
+                      <Link href={rolePath(role.slug)} className="btn-solid shrink-0 justify-center text-sm">
+                        View role
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                      <Link href={`${rolePath(role.slug)}#apply`} className="btn-outline shrink-0 justify-center text-sm">
+                        Apply
+                      </Link>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="mt-10 grid gap-8 rounded-[var(--radius-card)] border border-coral/40 bg-ivory p-7 md:grid-cols-[1.3fr_0.7fr] md:items-start md:p-9">
+              <div>
+                <p className="eyebrow text-coral-ink">What happens next</p>
+                <p className="mt-3 max-w-[40rem] text-[0.96rem] leading-relaxed text-charcoal/80">
+                  Send the form below with a note about the environment you have operated and what you
+                  changed. If your experience matches a discipline we hire into, we will write back. No
+                  invented pipeline, no holding pool.
+                </p>
+                <p className="mt-4 text-[0.88rem] leading-relaxed text-charcoal/70">
+                  Please use the application form below so your details reach the right hiring team.
+                </p>
+              </div>
+
+              <ul className="space-y-3">
+                {disciplines.map((item) => (
+                  <li key={item.title} className="border-t border-navy/10 pt-3">
+                    <p className="font-heading text-[0.88rem] font-semibold text-navy">{item.title}</p>
+                    <p className="mt-1 text-[0.82rem] leading-relaxed text-charcoal/65">{item.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Apply */}
+      <section id="apply" className="scroll-mt-28 bg-ivory py-20 md:py-24">
+        <div className="shell grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <div>
+            <SectionHeading
+              eyebrow="Apply"
+              title="Tell us what you operated."
+              intro="A person reads every application. The useful part is not the job title history — it is the environment, your role in it, and one thing you fixed that stayed fixed."
+            />
+
+            <div className="mt-9 space-y-4 border-t border-navy/10 pt-6 text-[0.9rem] leading-relaxed text-charcoal/75">
+              <p>
+                We do not accept attachments through this form. Share a hosted CV, a LinkedIn profile or
+                a portfolio URL instead.
+              </p>
+              <p>
+                Your details are used to assess this application and are not added to a marketing list.
+                The{" "}
+                <Link
+                  href="/legal/privacy-policy"
+                  className="text-blue underline decoration-blue/30 underline-offset-4"
+                >
+                  privacy policy
+                </Link>{" "}
+                sets out retention and your rights.
+              </p>
+            </div>
+
+            <Figure
+              seed={139}
+              label="Application review"
+              caption="Applications are read by the engineering team that would work with you, not by an automated filter."
+              className="mt-10"
+            />
+          </div>
+
+          <div>
+            <ApplicationForm roles={roles} />
+          </div>
+        </div>
+      </section>
+
+      <CtaBand
+        title="Not sure where you fit?"
+        body="Read how the teams are organised, the four-stage hiring process, and what the company expects in writing."
+        primary={{ label: "Back to careers", href: "/careers" }}
+        secondary={{ label: "About Infeara", href: "/about" }}
+      />
+    </PageFrame>
+  );
+}

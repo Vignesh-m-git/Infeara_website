@@ -1,0 +1,33 @@
+node_modules
+.next
+out
+.env
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+.DS_Store
+
+.opencode/
+.playwright-mcp/
+
+# Playwright output (npm run test:e2e writes traces and screenshots here)
+test-results/
+playwright-report/
+
+# QA run artifacts (summary lives in notes/lighthouse-summary.md)
+notes/lighthouse/*.json
+notes/server*.log
+
+# Generated paste-safe SQL wrappers (node scripts/make-apply-blobs.mjs). The large schema and
+# seed copies stay out of git; the notes, core-services, resource-modules, blog-post, careers and API-access ones are committed
+# so they can be copied from GitHub. npm run test:unit fails if any of them stops matching its
+# migrations.
+supabase/apply/*
+!supabase/apply/03-lead-notes.sql
+!supabase/apply/04-core-services.sql
+!supabase/apply/05-resource-modules.sql
+!supabase/apply/06-blog-top-10-managed-it-chennai.sql
+!supabase/apply/07-seo-audit-copy.sql
+!supabase/apply/08-careers.sql
+!supabase/apply/09-close-unused-api-access.sql
