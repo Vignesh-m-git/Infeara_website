@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@/components/analytics/Analytics";
 import { VercelAnalytics } from "@/components/analytics/VercelAnalytics";
 import { JsonLd, organizationSchema, websiteSchema } from "@/components/seo/JsonLd";
@@ -83,6 +84,7 @@ export default function RootLayout({
       <ConsentBanner />
       <Analytics />
       <VercelAnalytics />
+      <SpeedInsights />
     </body>
     </html>
   );
