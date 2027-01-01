@@ -54,3 +54,58 @@ test("no element combines a hide class with a button class: the button's display
   }
   assert.deepEqual(offenders, [], "put the hide class on a wrapper around the button instead (see components/site/Header.tsx)");
 });
+
+// ── One dropdown open at a time ────────────────────────────────────────────────────────────────
+//
+// Every menu in the header is a <details> opened by a click, so two of them could be open together:
+// open "Services", then open "Technical resources", and the first panel stayed hanging over the page.
+// `name` on <details> is the browser's own exclusive accordion — open one and it closes the others
+// that share the name. Baseline since 3 September 2024 (Chrome and Edge 120, Safari 17.2,
+// Firefox 130); on an older browser the menus open independently, which is what the site did
+// everywhere until now, so nothing breaks there.
+//
+// The names are prefixed `infeara-` on purpose: the grouping is per page, not per component, so a
+// plain name here would also capture the FAQ list on /faq, the contents list on a white paper and
+// the journey sections. Those keep their own groups and must never share one with the header.
+
+const HEADER_MENU_GROUPS = {
+  "infeara-primary-menu": "the desktop menu bar, so one menu opens at a time",
+  "infeara-primary-submenu": "the sub-service lists inside a desktop menu",
+  "infeara-site-menu": "the phone menu button",
+  "infeara-site-sections": "the sections of the phone menu",
+  "infeara-site-submenu": "the sub-service lists inside the phone menu",
+};
+
+test("every header dropdown sits in an exclusive group, so only one can be open", () => {
+  const header = readFileSync(here("../components/site/Header.tsx"), "utf8");
+  const opened = [...header.matchAll(/<details\b([^>]*)>/gs)];
+  assert.ok(opened.length >= 5, `expected the header's five dropdowns, found ${opened.length}`);
+
+  const names = [];
+  for (const [, attributes] of opened) {
+    const name = /\bname=\{?"([^"]+)"\}?/.exec(attributes)?.[1];
+    assert.ok(name, `a header dropdown has no name (${attributes.trim().slice(0, 50)}): it can open alongside another`);
+    assert.ok(Object.hasOwn(HEADER_MENU_GROUPS, name), `unknown dropdown group "${name}" — add it to HEADER_MENU_GROUPS with a reason`);
+    names.push(name);
+  }
+  assert.equal(new Set(names).size, Object.keys(HEADER_MENU_GROUPS).length, "each level of the header has its own group");
+});
+
+test("a submenu does not share its own menu's group, and the header shares none with a page", () => {
+  const header = readFileSync(here("../components/site/Header.tsx"), "utf8");
+  // A nested <details> carrying its parent's name would close the very menu it lives inside.
+  assert.match(header, /name="infeara-primary-menu"[\s\S]*name="infeara-primary-submenu"/);
+  assert.match(header, /name="infeara-site-menu"[\s\S]*name="infeara-site-sections"[\s\S]*name="infeara-site-submenu"/);
+
+  const reused = [];
+  for (const dir of ["app", "components"]) {
+    for (const url of tsxFiles(dir)) {
+      if (url.pathname.endsWith("Header.tsx")) continue;
+      const source = readFileSync(url, "utf8");
+      for (const group of Object.keys(HEADER_MENU_GROUPS)) {
+        if (source.includes(group)) reused.push(`${url.pathname}: "${group}"`);
+      }
+    }
+  }
+  assert.deepEqual(reused, [], "a header menu group was used outside the header: the browser groups by name across the whole page");
+});

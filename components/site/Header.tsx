@@ -42,7 +42,7 @@ export async function Header({ variant = "solid" }: Props) {
             const overviewLabel = "overviewLabel" in item ? item.overviewLabel : null;
 
             return (
-              <details key={item.href} className="group relative">
+              <details key={item.href} name="infeara-primary-menu" className="group relative">
                 <summary
                   className={`${linkClass} inline-flex cursor-pointer list-none items-center gap-1.5`}
                 >
@@ -69,7 +69,7 @@ export async function Header({ variant = "solid" }: Props) {
                         return (
                           <li key={child.href}>
                             {subservices ? (
-                              <details>
+                              <details name="infeara-primary-submenu">
                                 <summary className="flex cursor-pointer list-none items-center justify-between rounded-sm px-3 py-2 font-heading text-[0.8rem] font-semibold leading-snug text-navy hover:bg-navy/5">
                                   {child.label}
                                   <span aria-hidden="true" className="text-[0.7rem] text-charcoal/50">+</span>
@@ -135,7 +135,7 @@ export async function Header({ variant = "solid" }: Props) {
             </Link>
           </div>
 
-          <details className="group relative xl:hidden">
+          <details name="infeara-site-menu" className="group relative xl:hidden">
             <summary
               className={`flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-sm border ${
                 overlay
@@ -157,7 +157,7 @@ export async function Header({ variant = "solid" }: Props) {
                   return (
                     <li key={item.href}>
                       {children ? (
-                        <details>
+                        <details name="infeara-site-sections">
                           <summary className="flex cursor-pointer list-none items-center justify-between rounded-sm px-3 py-2 font-heading text-sm text-navy hover:bg-navy/5">
                             {item.label}
                             <span aria-hidden="true" className="text-xs text-charcoal/50">+</span>
@@ -168,7 +168,7 @@ export async function Header({ variant = "solid" }: Props) {
                               return (
                                 <li key={child.href}>
                                   {subservices ? (
-                                    <details>
+                                    <details name="infeara-site-submenu">
                                       <summary className="flex cursor-pointer list-none items-center justify-between rounded-sm px-3 py-1.5 text-[0.8rem] font-medium text-navy hover:bg-navy/5">
                                         {child.label}
                                         <span aria-hidden="true" className="text-xs text-charcoal/50">+</span>

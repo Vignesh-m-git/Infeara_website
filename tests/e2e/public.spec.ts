@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { formatPostDate, listBlogPosts } from "../../lib/content/blogs";
 import { insights } from "../../lib/content/insights";
 
@@ -130,6 +130,37 @@ test("service header exposes the new AI and application subservice links", async
   await expect(appMenu.getByRole("link", { name: "Web Application Development" })).toBeVisible();
   await expect(appMenu.getByRole("link", { name: "Website Development" })).toBeVisible();
   await expect(appMenu.getByRole("link", { name: "Mobile Application Development" })).toBeVisible();
+});
+
+test("only one header menu is open at a time", async ({ page }) => {
+  await page.goto("/");
+  const primaryNav = page.locator('nav[aria-label="Primary"]');
+  const summary = (label: RegExp) => primaryNav.locator(":scope > details > summary").filter({ hasText: label });
+  const panel = (trigger: Locator) => trigger.locator("xpath=..").locator(":scope > div");
+
+  const services = summary(/^Services$/);
+  const technical = summary(/^Technical resources$/);
+
+  await services.click();
+  await expect(panel(services)).toBeVisible();
+
+  // Opening the second closes the first: both are in the details group "infeara-primary-menu".
+  await technical.click();
+  await expect(panel(technical)).toBeVisible();
+  await expect(panel(services)).toBeHidden();
+  await expect(primaryNav.locator(":scope > details[open]")).toHaveCount(1);
+
+  // A submenu closes the other submenu, but never the menu it sits inside.
+  const servicesMenu = services.locator("xpath=..");
+  await services.click();
+  await expect(panel(services)).toBeVisible();
+  const ai = servicesMenu.locator("details > summary").filter({ hasText: /^AI Automations/ });
+  const application = servicesMenu.locator("details > summary").filter({ hasText: /^Application Development/ });
+  await ai.click();
+  await application.click();
+  await expect(application.locator("xpath=..").locator(":scope > ul")).toBeVisible();
+  await expect(ai.locator("xpath=..").locator(":scope > ul")).toBeHidden();
+  await expect(panel(services)).toBeVisible();
 });
 
 test("Technical resources opens a menu of Insights, Blogs, Case Studies and White Papers", async ({ page }) => {
