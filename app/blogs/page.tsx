@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { BlogCard } from "@/components/site/BlogCard";
+import { ContentBand } from "@/components/site/ContentBand";
 import { CtaBand } from "@/components/site/CtaBand";
-import { Figure } from "@/components/site/Figure";
 import { PageFrame } from "@/components/site/PageFrame";
 import { PageHero } from "@/components/site/PageHero";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { listBlogPosts } from "@/lib/content";
 import { formatPostDate, readingMinutes } from "@/lib/content/blogs";
 import { pageMetadata } from "@/lib/metadata";
-import { figureImage } from "@/lib/site-images";
 
 // Posts are managed in the admin (Admin → Resources → Blogs), so the list is read from the
 // database and refreshed every five minutes.
@@ -28,7 +27,6 @@ export default async function BlogsPage() {
   return (
     <PageFrame>
       <PageHero
-        image={figureImage(161)}
         eyebrow="Blogs"
         title="Posts on IT, security and software."
         intro="How to think about scoping, testing, automation and choosing a provider, written for the people who have to make the decision."
@@ -40,7 +38,7 @@ export default async function BlogsPage() {
       <section className="bg-ivory py-20 md:py-28">
         <div className="shell">
           {featured ? (
-            <div className="grid gap-10 border-b border-navy/10 pb-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
+            <div className="border-b border-navy/10 pb-14">
               <div>
                 <p className="eyebrow text-coral-ink">Latest post</p>
                 <h2 className="mt-4 max-w-[24ch] font-display text-[clamp(1.9rem,3.4vw,2.9rem)] font-medium leading-[1.05] tracking-[-0.03em] text-navy">
@@ -61,15 +59,17 @@ export default async function BlogsPage() {
                   <span aria-hidden="true">→</span>
                 </Link>
               </div>
-
-              <Figure
-                seed={featured.figureSeed}
-                layout="wide"
-                label={featured.category}
-                caption={`Illustration for "${featured.title}".`}
-              />
             </div>
           ) : null}
+
+          {/* One picture, between the latest post and the rest of the blog, at the width of the
+              shell — in the flow of the page rather than beside the text. */}
+          <ContentBand
+            bandKey="/blogs"
+            label="From the desk"
+            caption="An incident written up as it happened: the notes most of these posts start from."
+            className="mb-14"
+          />
 
           <div className={featured ? "mt-14" : ""}>
             <SectionHeading eyebrow="All posts" title="More from the blog." />

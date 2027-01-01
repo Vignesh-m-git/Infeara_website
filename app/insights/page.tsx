@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { PageFrame } from "@/components/site/PageFrame";
 import { PageHero } from "@/components/site/PageHero";
-import { figureImage } from "@/lib/site-images";
 import { CtaBand } from "@/components/site/CtaBand";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { InsightCard } from "@/components/site/InsightCard";
-import { Figure } from "@/components/site/Figure";
+import { ContentBand } from "@/components/site/ContentBand";
 import { listInsights } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -25,7 +24,6 @@ export default async function InsightsPage() {
   return (
     <PageFrame>
       <PageHero
-        image={figureImage(3)}
         eyebrow="Technical resources"
         title="Practical guides for running business IT."
         intro="Clear guidance on the systems and decisions that keep business technology secure, supportable and recoverable."
@@ -36,35 +34,35 @@ export default async function InsightsPage() {
       <section className="bg-ivory py-20 md:py-28">
         <div className="shell">
           {featured ? (
-            <div className="grid gap-10 border-b border-navy/10 pb-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
-              <div>
-                <p className="eyebrow text-coral-ink">Featured guide</p>
-                <h2 className="mt-4 max-w-[24ch] font-display text-[clamp(1.9rem,3.4vw,2.9rem)] font-medium leading-[1.05] tracking-[-0.03em] text-navy">
-                  {featured.title}
-                </h2>
-                <p className="mt-5 max-w-[40rem] text-[1rem] leading-relaxed text-charcoal/75">
-                  {featured.excerpt}
-                </p>
-                <p className="mt-6 inline-flex rounded-sm bg-blue/10 px-3 py-1 font-heading text-[10px] font-semibold uppercase tracking-[0.14em] text-blue">
-                  {featured.category}
-                </p>
-                <Link href={`/insights/${featured.slug}`} className="btn-solid mt-8 text-sm">
-                  View guide
-                  <span className="sr-only"> about {featured.title}</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-
-              <Figure
-                seed={41}
-                layout="wide"
-                label="IT operations"
-                caption="Engineers monitoring service health and coordinating the work behind stable business systems."
-              />
+            <div className="border-b border-navy/10 pb-14">
+              <p className="eyebrow text-coral-ink">Featured guide</p>
+              <h2 className="mt-4 max-w-[24ch] font-display text-[clamp(1.9rem,3.4vw,2.9rem)] font-medium leading-[1.05] tracking-[-0.03em] text-navy">
+                {featured.title}
+              </h2>
+              <p className="mt-5 max-w-[40rem] text-[1rem] leading-relaxed text-charcoal/75">
+                {featured.excerpt}
+              </p>
+              <p className="mt-6 inline-flex rounded-sm bg-blue/10 px-3 py-1 font-heading text-[10px] font-semibold uppercase tracking-[0.14em] text-blue">
+                {featured.category}
+              </p>
+              <Link href={`/insights/${featured.slug}`} className="btn-solid mt-8 text-sm">
+                View guide
+                <span className="sr-only"> about {featured.title}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
           ) : null}
 
-          <div className="mt-14">
+          {/* One picture, between the featured guide and the library, at the width of the shell.
+              It sits in the flow of the page rather than beside the text. */}
+          <ContentBand
+            bandKey="/insights"
+            label="IT operations"
+            caption="Engineers reviewing a network diagram together: the shape most of the work behind these guides takes."
+            className="mb-14"
+          />
+
+          <div className={featured ? "mt-14" : ""}>
             <SectionHeading eyebrow="Resource library" title="Guidance for common IT challenges." />
 
             {rest.length > 0 ? (

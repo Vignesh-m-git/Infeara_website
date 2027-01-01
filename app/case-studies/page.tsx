@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { CaseStudyServiceLinks } from "@/components/site/CaseStudyServiceLinks";
+import { ContentBand } from "@/components/site/ContentBand";
 import { PageFrame } from "@/components/site/PageFrame";
 import { PageHero } from "@/components/site/PageHero";
-import { figureImage } from "@/lib/site-images";
 import { CtaBand } from "@/components/site/CtaBand";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import { Figure } from "@/components/site/Figure";
-import { Schematic } from "@/components/site/Schematic";
 import { listCaseStudies, listServices } from "@/lib/content";
 import { caseStudyLabel } from "@/lib/content/case-studies";
 import { pageMetadata } from "@/lib/metadata";
@@ -35,7 +33,6 @@ export default async function CaseStudiesPage() {
   return (
     <PageFrame>
       <PageHero
-        image={figureImage(6)}
         eyebrow="Case studies"
         title={hasRepresentative ? "Representative IT projects, documented honestly." : "IT projects, documented honestly."}
         intro={
@@ -121,18 +118,33 @@ export default async function CaseStudiesPage() {
         </div>
       </section>
 
-      <section className="border-y border-navy/10 bg-ivory py-20 md:py-28">
-        <div className="shell grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
-          <Schematic
-            variant="loop"
-            label="Evidence loop"
-            caption="The evidence loop behind a publishable case study: baseline recorded, change applied, result measured and client approval obtained."
+      {/* One picture, in the middle of the page between the engagements and the policy, at the
+          width of the shell rather than beside a column of text. */}
+      <section className="bg-ivory py-14 md:py-16">
+        <div className="shell">
+          <ContentBand
+            bandKey="/case-studies"
+            label="Measured change"
+            caption="A newly labelled rack, checked on a tablet against what was recorded before the work began."
           />
+        </div>
+      </section>
+
+      <section className="border-y border-navy/10 bg-ivory py-20 md:py-28">
+        <div className="shell">
           <div>
             <SectionHeading
               eyebrow="Policy"
               title="What a named study will include."
               intro="When a client agrees to be named, the study will contain the elements below. Until all of them exist, the story stays unpublished."
+            />
+
+            {/* Between the promise and the list it is made of, at the width of the shell. */}
+            <ContentBand
+              bandKey="/case-studies#policy"
+              label="The evidence"
+              caption="Baseline, change, measured result and the client's written approval: the pack behind a study that can be published."
+              className="mt-10"
             />
 
             <ol className="mt-8 space-y-4">
@@ -154,12 +166,7 @@ export default async function CaseStudiesPage() {
       </section>
 
       <section className="bg-ivory py-20 md:py-28">
-        <div className="shell grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-20">
-          <Figure
-            seed={91}
-            label="Measured change"
-            caption="A baseline compared with a measured result: the shape of evidence required before an outcome is published."
-          />
+        <div className="shell">
           <div>
             <SectionHeading
               eyebrow="Your baseline"
@@ -170,6 +177,14 @@ export default async function CaseStudiesPage() {
               Our assessment produces that baseline: the estate record, the risk list and the current
               operating state. It is also the first thing a client keeps if the engagement stops there.
             </p>
+            {/* The measurement before the invitation to measure. */}
+            <ContentBand
+              bandKey="/case-studies#baseline"
+              label="The baseline"
+              caption="An estate audited unit by unit: the record a client keeps even if the engagement stops at the assessment."
+              className="mt-10"
+            />
+
             <Link href="/contact" className="link-arrow mt-8">
               Request an assessment <span aria-hidden="true">→</span>
             </Link>

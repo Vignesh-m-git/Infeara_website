@@ -5,16 +5,15 @@ import { ArticleByline } from "@/components/site/ArticleByline";
 import { BlogBody } from "@/components/site/BlogBody";
 import { Breadcrumbs, breadcrumbSchema } from "@/components/site/Breadcrumbs";
 import { CtaBand } from "@/components/site/CtaBand";
-import { Figure } from "@/components/site/Figure";
+import { ContentBand } from "@/components/site/ContentBand";
 import { PageFrame } from "@/components/site/PageFrame";
-import { Schematic } from "@/components/site/Schematic";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { InsightCard } from "@/components/site/InsightCard";
 import { getInsight, listInsights } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 import { articleSchema } from "@/lib/seo/schema";
 import { SITE_URL } from "@/lib/site";
-import { figureImage } from "@/lib/site-images";
+import { bandImage, bandSplit, figureImage } from "@/lib/site-images";
 
 export const revalidate = 300;
 
@@ -54,6 +53,36 @@ export default async function InsightPage({ params }: Props) {
     { label: insight.title, href: `/insights/${insight.slug}` },
   ];
 
+  // The guide's picture goes between its sections, in the middle of the read, rather than in a
+  // column beside the text. The body is split at its middle section and the band fills the gap.
+  // A guide that has no picture of its own (see contentBands in lib/site-images.ts) is rendered as
+  // one unbroken column, because a hashed stand-in is how one photograph ended up on half the site.
+  const band = bandImage(insight.slug);
+  const bandAfter = bandSplit(insight.body.length);
+  const before = band ? insight.body.slice(0, bandAfter) : insight.body;
+  const after = band ? insight.body.slice(bandAfter) : [];
+
+  // Numbering keeps counting across the band, so a guide reads 01, 02, 03 with the picture after
+  // its middle section rather than restarting.
+  const renderSection = (section: (typeof insight.body)[number], index: number) => (
+    <section
+      key={section.heading}
+      className={`${index === 0 ? "" : "mt-10"} border-t border-navy/10 pt-6`}
+    >
+      <div className="mb-3 flex items-center gap-3">
+        <span className="font-heading text-[10px] font-semibold tracking-[0.12em] text-blue">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <span className="h-px w-7 bg-coral" aria-hidden="true" />
+      </div>
+      <h2 className="font-heading text-[1.2rem] font-semibold leading-[1.3] text-navy">
+        {section.heading}
+      </h2>
+      {/* The same text conventions as a blog post: links, bullets, sub-headings and bold. A paragraph with none of them is the same <p> as before. */}
+      <BlogBody paragraphs={section.paragraphs} />
+    </section>
+  );
+
   return (
     <>
       <JsonLd
@@ -64,7 +93,8 @@ export default async function InsightPage({ params }: Props) {
           description: insight.seo.description,
           category: insight.category,
           publishedAt: insight.publishedAt,
-          imagePath: figureImage(51 + insight.readingMinutes).src,
+          // The guide's own picture, so the shared link shows the same photograph as the page.
+          imagePath: band?.src ?? figureImage(51 + insight.readingMinutes).src,
         })}
       />
       <JsonLd data={breadcrumbSchema(crumbs)} />
@@ -92,28 +122,25 @@ export default async function InsightPage({ params }: Props) {
         </section>
 
         <article className="bg-ivory py-16 md:py-24">
-          <div className="shell grid gap-12 lg:grid-cols-[minmax(0,42rem)_1fr] lg:gap-20">
-            <div>
-              {insight.body.map((section, index) => (
-                <section
-                  key={section.heading}
-                  className={`${index === 0 ? "" : "mt-10"} border-t border-navy/10 pt-6`}
-                >
-                  <div className="mb-3 flex items-center gap-3">
-                    <span className="font-heading text-[10px] font-semibold tracking-[0.12em] text-blue">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="h-px w-7 bg-coral" aria-hidden="true" />
-                  </div>
-                  <h2 className="font-heading text-[1.2rem] font-semibold leading-[1.3] text-navy">
-                    {section.heading}
-                  </h2>
-                  {/* The same text conventions as a blog post: links, bullets, sub-headings and bold. A paragraph with none of them is the same <p> as before. */}
-                  <BlogBody paragraphs={section.paragraphs} />
-                </section>
-              ))}
+          <div className="shell">
+            {/* The guide is one column of text with its picture between the sections, at the width
+                of the shell — not a column of text beside a column of pictures. */}
+            <div className="mx-auto max-w-[42rem]">
+              {before.map(renderSection)}
+            </div>
 
-              <div className="mt-14 rounded-[var(--radius-card)] border border-navy/10 bg-ivory p-7">
+            <ContentBand
+              bandKey={insight.slug}
+              label="IT operations"
+              caption={`Supporting picture for "${insight.title}": the infrastructure and people involved in the recommended approach.`}
+              className="my-16 md:my-20"
+            />
+
+            <div className="mx-auto max-w-[42rem]">
+              {after.map((section, index) => renderSection(section, bandAfter + index))}
+            </div>
+
+            <div className="mx-auto mt-14 max-w-[42rem] rounded-[var(--radius-card)] border border-navy/10 bg-ivory p-7">
                 <p className="eyebrow text-blue">Related service</p>
                 <p className="mt-3 text-[0.94rem] leading-relaxed text-charcoal/75">
                   This guide sits inside our managed IT and infrastructure practice. If it describes
@@ -128,22 +155,6 @@ export default async function InsightPage({ params }: Props) {
                   </Link>
                 </div>
               </div>
-            </div>
-
-            <aside className="space-y-10">
-              <Figure
-                seed={51 + insight.readingMinutes}
-                layout="portrait"
-                label="IT operations"
-                caption={`Supporting illustration for "${insight.title}": the infrastructure and people involved in the recommended approach.`}
-              />
-              <Schematic
-                variant="loop"
-                layout="square"
-                label="Operating loop"
-                caption="The operating loop for this process: detect, triage, change, verify and report."
-              />
-            </aside>
           </div>
         </article>
 

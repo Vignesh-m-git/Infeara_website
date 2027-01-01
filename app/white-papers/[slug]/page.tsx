@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ArticleByline } from "@/components/site/ArticleByline";
 import { Breadcrumbs, breadcrumbSchema } from "@/components/site/Breadcrumbs";
+import { ContentBand } from "@/components/site/ContentBand";
 import { CtaBand } from "@/components/site/CtaBand";
 import { PageFrame } from "@/components/site/PageFrame";
 import { PaperContentsAside, PaperContentsDisclosure } from "@/components/site/PaperContents";
@@ -22,6 +23,7 @@ import {
 import { formatFileSize, type WhitePaper } from "@/lib/content/white-papers";
 import { pageMetadata } from "@/lib/metadata";
 import { SITE_URL } from "@/lib/site";
+import { bandSplit } from "@/lib/site-images";
 
 // One page per white paper, with its own address and SEO fields, managed in the admin (Admin → Resources → White
 // papers). A paper is written out on this page (its sections) and may also have a PDF; a paper that is only a PDF
@@ -77,6 +79,8 @@ export default async function WhitePaperPage({ params }: Props) {
   const art = paperArt(paper.slug);
   const hasArticle = paper.body.length > 0;
   const figureAt = figureSectionIndex(art?.figure, paper.body);
+  // The paper's photograph follows the middle of the paper, the same rule the guides and posts use.
+  const bandAfter = bandSplit(paper.body.length);
   const pdfSize = formatFileSize(paper.fileSizeBytes);
   const others = (await listWhitePapers()).filter((item) => item.slug !== paper.slug).slice(0, 2);
   const crumbs = [
@@ -200,6 +204,16 @@ export default async function WhitePaperPage({ params }: Props) {
                             stages={art.figure.stages}
                             caption={art.figure.caption}
                             number={1}
+                          />
+                        ) : null}
+                        {/* The paper's own photograph, between its sections. The same place relative
+                            to the text as on a guide or a post: after the middle section. */}
+                        {index === bandAfter - 1 ? (
+                          <ContentBand
+                            bandKey={paper.slug}
+                            label="The long read"
+                            caption={`Supporting picture for "${paper.title}".`}
+                            className="mt-12"
                           />
                         ) : null}
                       </section>
