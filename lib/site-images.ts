@@ -299,13 +299,15 @@ const schematicLabels: Record<string, SiteImageKey> = {
   "Application workflow": "client-meeting",
 
   // fixed pages
-  "Company structure": "client-meeting",
+  // "Company structure" and "Hiring process" used to be client-meeting, which is also the hero
+  // picture on /about and /careers — those two pages showed the same photograph twice.
+  "Company structure": "operations-centre",
   "Delivery sequence": "runbook-desk",
   "Engagement sequence": "client-meeting",
   "Enquiry routing": "operations-centre",
   "Evidence loop": "operations-centre",
   "Evidence stack": "server-room",
-  "Hiring process": "client-meeting",
+  "Hiring process": "banking-office",
   "Incident flow": "runbook-desk",
   "Operating loop": "operations-centre",
   "Platform stack": "network-cabinet",
@@ -361,4 +363,130 @@ export function schematicImage(label: string, caption: string, variant: string):
   }
 
   return siteImages[pick(`${label} ${variant}`)];
+}
+
+/**
+ * Mid-content pictures: a landscape photograph that sits *between* blocks of
+ * content at the full width of the page shell, instead of beside the text.
+ *
+ * The key is the place the picture belongs to — a page path for a section page,
+ * a slug for an article. One key, one picture, one place: nothing here is
+ * shared, so a picture made for one guide cannot turn up on another.
+ * `tests/image-placement.test.mjs` enforces that, including that every file
+ * exists and is wider than it is tall.
+ *
+ * A page or article with no entry here renders no picture, exactly as a white
+ * paper with no entry in `white-paper-presentation.ts` is laid out without one.
+ * There is deliberately no hashed fallback: falling back to a hash over the
+ * seed is what put the same six photographs on half the site.
+ */
+export const contentBands: Record<string, SiteImage> = {
+  // The four section pages of the Technical resources menu.
+  "/insights": {
+    src: "/site/bands/resources-guides.jpg",
+    alt: "Three IT engineers around a table in a Chennai office reviewing a printed network diagram, one pointing at the part under discussion.",
+  },
+  "/blogs": {
+    src: "/site/bands/resources-notes.jpg",
+    alt: "An engineer at a desk writing up an incident timeline, sticky notes and a printed log beside two dark monitors.",
+  },
+  "/case-studies": {
+    src: "/site/bands/resources-case-evidence.jpg",
+    alt: "A technician holding a tablet in front of a newly labelled server rack, an older unlabelled rack at the edge of the frame.",
+  },
+  "/white-papers": {
+    src: "/site/bands/resources-paper-review.jpg",
+    alt: "Two colleagues at a conference table reading a long printed report, pages spread out beside a laptop and a notebook.",
+  },
+
+  // Guides (Admin -> Technical resources -> Insights), keyed by slug.
+  "cve-records-2026-what-the-numbers-mean": {
+    src: "/site/bands/guide-cve-records.jpg",
+    alt: "A security analyst comparing vulnerability volumes across two monitors, printed bar charts of the rising totals spread on the desk.",
+  },
+  "ifsca-cert-in-advisory-compliance-requirements-2026": {
+    src: "/site/bands/guide-ifsca-compliance.jpg",
+    alt: "A compliance officer in a bank back office reviewing a binder of audit evidence beside a laptop and a ticked checklist.",
+  },
+  "ai-driven-agentic-attacks-business-payment-security": {
+    src: "/site/bands/guide-agentic-attacks.jpg",
+    alt: "A security analyst in a dim operations room watching payment transaction flows and alert timelines on a wall of screens.",
+  },
+  "what-managed-it-actually-covers": {
+    src: "/site/bands/guide-managed-it-cover.jpg",
+    alt: "A support engineer wearing a headset at a service desk, a printed response-time schedule open beside the keyboard.",
+  },
+  "three-questions-before-a-cloud-migration": {
+    src: "/site/bands/guide-cloud-migration.jpg",
+    alt: "Two engineers planning a migration at a glass board, drawing the path from an on-premises rack to a cloud environment.",
+  },
+  "a-backup-is-not-a-recovery-plan": {
+    src: "/site/bands/guide-recovery-test.jpg",
+    alt: "An engineer in a server room verifying a completed restore on a laptop beside a backup appliance, a ticked checklist on the shelf.",
+  },
+
+  // Blog posts (Admin -> Technical resources -> Blogs), keyed by slug.
+  "top-10-managed-it-services-companies-in-chennai": {
+    src: "/site/bands/post-chennai-it-companies.jpg",
+    alt: "A procurement manager in a Chennai office working through a printed shortlist of provider entries, an empty tick box against each one.",
+  },
+  "vulnerability-scan-or-penetration-test": {
+    src: "/site/bands/post-scan-versus-test.jpg",
+    alt: "A security tester working between two screens, an automated scan summary on one and a manual test terminal on the other.",
+  },
+  "before-you-automate-with-ai-choose-the-process": {
+    src: "/site/bands/post-process-before-ai.jpg",
+    alt: "Two colleagues mapping a process on a glass board with sticky notes, an arrow drawn towards a stick figure where people take over.",
+  },
+  "website-web-app-or-mobile-app-scoping-checklist": {
+    src: "/site/bands/post-app-scoping.jpg",
+    alt: "Wireframe sketches on paper beside a tablet showing a page layout and an unbranded phone showing an app screen.",
+  },
+
+  // Case studies (Admin -> Technical resources -> Case studies), keyed by slug.
+  "taking-over-an-undocumented-server-estate": {
+    src: "/site/bands/case-undocumented-estate.jpg",
+    alt: "An engineer inspecting an unlabelled rack of tangled, unmarked cables with a torch in one hand and a label maker in the other.",
+  },
+  "separating-plant-and-office-networks": {
+    src: "/site/bands/case-plant-segmentation.jpg",
+    alt: "A network engineer fitting labelled patch leads and a small managed switch in a wall cabinet on a factory floor.",
+  },
+  "making-recovery-a-tested-capability": {
+    src: "/site/bands/case-tested-recovery.jpg",
+    alt: "Two engineers running a timed restore drill in a hospital server room while one notes the elapsed time on a checklist.",
+  },
+
+  // White papers (Admin -> Technical resources -> White papers), keyed by slug.
+  "it-outsourcing-strategic-guide-2027": {
+    src: "/site/bands/paper-outsourcing-handover.jpg",
+    alt: "A manager and an engineer at a table with a long printed outsourcing transition plan spread between them, one hand resting on it in agreement.",
+  },
+
+  // Two more places on /case-studies. A page that carries more than one band gives each its own
+  // key, so the second picture on a page is never the first one again.
+  "/case-studies#policy": {
+    src: "/site/bands/resources-evidence-loop.jpg",
+    alt: "Four printed documents laid out in sequence on a desk — baseline, change, measured result and the signed approval — with a laptop beside them.",
+  },
+  "/case-studies#baseline": {
+    src: "/site/bands/resources-baseline-audit.jpg",
+    alt: "An engineer auditing a server rack with a tablet and a printed asset inventory, checking the label on each unit.",
+  },
+};
+
+/** The mid-content picture for a page path or article slug, or null for none. */
+export function bandImage(key: string): SiteImage | null {
+  return Object.hasOwn(contentBands, key) ? contentBands[key] : null;
+}
+
+/**
+ * Where a mid-content band falls in an article: how many of its sections come above the picture.
+ *
+ * The middle, but never the first section and never after the last one, so the picture lands in the
+ * middle of the read instead of at either end. One rule for guides, posts, case studies and papers,
+ * so the Technical resources pages place their pictures in the same place relative to the text.
+ */
+export function bandSplit(sectionCount: number): number {
+  return Math.min(Math.max(2, Math.ceil(sectionCount / 2)), Math.max(1, sectionCount - 1));
 }

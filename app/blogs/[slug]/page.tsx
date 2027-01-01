@@ -6,7 +6,7 @@ import { BlogBody } from "@/components/site/BlogBody";
 import { BlogCard } from "@/components/site/BlogCard";
 import { Breadcrumbs, breadcrumbSchema } from "@/components/site/Breadcrumbs";
 import { CtaBand } from "@/components/site/CtaBand";
-import { Figure } from "@/components/site/Figure";
+import { ContentBand } from "@/components/site/ContentBand";
 import { PageFrame } from "@/components/site/PageFrame";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { getBlogPost, listBlogPosts } from "@/lib/content";
@@ -14,7 +14,7 @@ import { readingMinutes } from "@/lib/content/blogs";
 import { pageMetadata } from "@/lib/metadata";
 import { blogPostingSchema } from "@/lib/seo/schema";
 import { SITE_URL } from "@/lib/site";
-import { figureImage } from "@/lib/site-images";
+import { bandImage, bandSplit, figureImage } from "@/lib/site-images";
 
 // Posts are managed in the admin (Admin → Resources → Blogs). The pages that exist at build time
 // are built ahead; a post published later is rendered on its first visit, and an address that is
@@ -54,6 +54,32 @@ export default async function BlogPostPage({ params }: Props) {
     { label: post.title, href: `/blogs/${post.slug}` },
   ];
 
+  // As on a guide: the post's picture goes between its sections, at the width of the shell, instead
+  // of standing in a column beside the text. contentBands in lib/site-images.ts decides which
+  // picture belongs to this post; a post with none is rendered as one unbroken column.
+  const band = bandImage(post.slug);
+  const bandAfter = bandSplit(post.body.length);
+  const before = band ? post.body.slice(0, bandAfter) : post.body;
+  const after = band ? post.body.slice(bandAfter) : [];
+
+  const renderSection = (section: (typeof post.body)[number], index: number) => (
+    <section
+      key={`${index}-${section.heading}`}
+      className={`${index === 0 ? "" : "mt-10"} border-t border-navy/10 pt-6`}
+    >
+      <div className="mb-3 flex items-center gap-3">
+        <span className="font-heading text-[10px] font-semibold tracking-[0.12em] text-blue">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <span className="h-px w-7 bg-coral" aria-hidden="true" />
+      </div>
+      <h2 className="font-heading text-[1.2rem] font-semibold leading-[1.3] text-navy">
+        {section.heading}
+      </h2>
+      <BlogBody paragraphs={section.paragraphs} />
+    </section>
+  );
+
   return (
     <>
       <JsonLd
@@ -89,28 +115,26 @@ export default async function BlogPostPage({ params }: Props) {
         </section>
 
         <article className="bg-ivory py-16 md:py-24">
-          <div className="shell grid gap-12 lg:grid-cols-[minmax(0,42rem)_1fr] lg:gap-20">
-            <div>
-              {post.body.map((section, index) => (
-                <section
-                  key={`${index}-${section.heading}`}
-                  className={`${index === 0 ? "" : "mt-10"} border-t border-navy/10 pt-6`}
-                >
-                  <div className="mb-3 flex items-center gap-3">
-                    <span className="font-heading text-[10px] font-semibold tracking-[0.12em] text-blue">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="h-px w-7 bg-coral" aria-hidden="true" />
-                  </div>
-                  <h2 className="font-heading text-[1.2rem] font-semibold leading-[1.3] text-navy">
-                    {section.heading}
-                  </h2>
-                  <BlogBody paragraphs={section.paragraphs} />
-                </section>
-              ))}
+          <div className="shell">
+            {/* One column of text, with the picture between the sections at the width of the shell
+                rather than in a column beside it. */}
+            <div className="mx-auto max-w-[42rem]">
+              {before.map(renderSection)}
+            </div>
 
-              {post.relatedServices.length > 0 ? (
-                <div className="mt-14 rounded-[var(--radius-card)] border border-navy/10 bg-ivory p-7">
+            <ContentBand
+              bandKey={post.slug}
+              label={post.category}
+              caption={`Illustration for "${post.title}".`}
+              className="my-16 md:my-20"
+            />
+
+            <div className="mx-auto max-w-[42rem]">
+              {after.map((section, index) => renderSection(section, bandAfter + index))}
+            </div>
+
+            {post.relatedServices.length > 0 ? (
+              <div className="mx-auto mt-14 max-w-[42rem] rounded-[var(--radius-card)] border border-navy/10 bg-ivory p-7">
                   <p className="eyebrow text-blue">Related services</p>
                   <p className="mt-3 text-[0.94rem] leading-relaxed text-charcoal/75">
                     If this post describes something you are dealing with, these service pages are the
@@ -129,16 +153,6 @@ export default async function BlogPostPage({ params }: Props) {
                   </div>
                 </div>
               ) : null}
-            </div>
-
-            <aside className="space-y-10 lg:sticky lg:top-28 lg:self-start">
-              <Figure
-                seed={post.figureSeed}
-                layout="portrait"
-                label={post.category}
-                caption={`Illustration for "${post.title}".`}
-              />
-            </aside>
           </div>
         </article>
 

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs, breadcrumbSchema } from "@/components/site/Breadcrumbs";
 import { CaseStudyServiceLinks } from "@/components/site/CaseStudyServiceLinks";
+import { ContentBand } from "@/components/site/ContentBand";
 import { CtaBand } from "@/components/site/CtaBand";
 import { PageFrame } from "@/components/site/PageFrame";
 import { getCaseStudy, listCaseStudies, listServices } from "@/lib/content";
@@ -89,8 +90,10 @@ export default async function CaseStudyPage({ params }: Props) {
         </section>
 
         <article className="bg-ivory py-16 md:py-24">
-          <div className="shell grid gap-12 lg:grid-cols-[minmax(0,42rem)_1fr] lg:gap-20">
-            <div>
+          <div className="shell">
+            {/* The study reads as one column, with its picture between the work and the outcome at
+                the width of the shell instead of beside a column of text. */}
+            <div className="mx-auto max-w-[42rem]">
               <section className="border-t border-navy/10 pt-6">
                 <h2 className={heading}>The situation</h2>
                 <p className="mt-4 text-[1rem] leading-[1.75] text-charcoal/80">{study.situation}</p>
@@ -109,7 +112,16 @@ export default async function CaseStudyPage({ params }: Props) {
                   </ul>
                 </section>
               ) : null}
+            </div>
 
+            <ContentBand
+              bandKey={study.slug}
+              label="The change"
+              caption={`Supporting picture for "${study.title}": the kind of environment this work was carried out in.`}
+              className="my-16 md:my-20"
+            />
+
+            <div className="mx-auto max-w-[42rem]">
               <section className="mt-10 border-t border-navy/10 pt-6">
                 <h2 className={heading}>Change in state</h2>
                 <p className="mt-4 text-[1rem] leading-[1.75] text-charcoal/80">{study.result}</p>
@@ -118,7 +130,7 @@ export default async function CaseStudyPage({ params }: Props) {
               <CaseStudyServiceLinks slugs={study.services.filter((item) => known.has(item))} names={serviceNames} />
             </div>
 
-            <aside className="space-y-6">
+            <aside className="mx-auto mt-14 max-w-[42rem] space-y-6">
               <div className="rounded-[var(--radius-card)] border border-blue/20 bg-ivory p-7">
                 <p className="eyebrow text-blue">
                   {study.kind === "client" ? "A named client study" : "How to read this entry"}

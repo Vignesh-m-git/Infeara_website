@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContentBand } from "@/components/site/ContentBand";
 import { CtaBand } from "@/components/site/CtaBand";
 import { PageFrame } from "@/components/site/PageFrame";
 import { PageHero } from "@/components/site/PageHero";
@@ -127,6 +128,18 @@ export default async function WhitePapersPage() {
           </div>
         </section>
       ) : null}
+
+      {/* One picture, between the papers and the shorter reads, at the width of the shell rather
+          than beside a column of text. A paper's own cover is not this: it stays with its title. */}
+      <section className="bg-ivory py-14 md:py-16">
+        <div className="shell">
+          <ContentBand
+            bandKey="/white-papers"
+            label="The long read"
+            caption="A paper read the way it is written for: pages open on the table, the decision marked up as it is reached."
+          />
+        </div>
+      </section>
 
       <section className={`${hasPapers ? "border-t border-navy/10" : ""} bg-ivory py-20 md:py-28`}>
         <div className="shell">
