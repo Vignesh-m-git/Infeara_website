@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
+import { HeaderMenuBehavior } from "@/components/site/HeaderMenuBehavior";
 import { getNav } from "@/lib/content/nav";
 import { primaryCta } from "@/lib/content/site";
 
@@ -17,6 +18,9 @@ export async function Header({ variant = "solid" }: Props) {
           : "sticky top-0 z-30 border-b border-navy/20 bg-ivory"
       }
     >
+      {/* Renders nothing; it only puts the three listeners on the document that close these menus. */}
+      <HeaderMenuBehavior />
+
       <div className="shell flex items-center justify-between py-5">
         <Link href="/" aria-label="Infeara Technologies home" className="shrink-0">
           <Logo variant={overlay ? "light" : "dark"} preload cropped sizes="176px" />

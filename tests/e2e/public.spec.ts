@@ -163,6 +163,76 @@ test("only one header menu is open at a time", async ({ page }) => {
   await expect(panel(services)).toBeVisible();
 });
 
+// What the browser cannot do on its own: a <details> does not close because you pressed elsewhere, pressed
+// Escape, or moved to another page. lib/header-menus.ts listens for those, and components/site/
+// HeaderMenuBehavior.tsx mounts it. tests/header-menus.test.mjs runs the same rules in jsdom; these prove
+// the header really carries them into a browser.
+
+test("pressing outside the header closes the open menu", async ({ page }) => {
+  await page.goto("/");
+  const primaryNav = page.locator('nav[aria-label="Primary"]');
+  const services = primaryNav.locator(":scope > details > summary").filter({ hasText: /^Services$/ });
+  const panel = services.locator("xpath=..").locator(":scope > div");
+
+  await services.click();
+  await expect(panel).toBeVisible();
+
+  // Dispatched on <main> rather than clicked at a coordinate: the rule is about where a press lands, and a
+  // guessed point on the home page could be a link, which would navigate instead of answering the question.
+  await page.evaluate(() => {
+    document.getElementById("main")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  });
+  await expect(panel).toBeHidden();
+});
+
+test("Escape closes the menus", async ({ page }) => {
+  await page.goto("/");
+  const primaryNav = page.locator('nav[aria-label="Primary"]');
+  const services = primaryNav.locator(":scope > details > summary").filter({ hasText: /^Services$/ });
+
+  await services.click();
+  await expect(primaryNav.locator(":scope > details[open]")).toHaveCount(1);
+
+  await page.keyboard.press("Escape");
+  await expect(primaryNav.locator("details[open]")).toHaveCount(0);
+});
+
+test("using a menu link closes the menu, even when the link leads where the reader stands", async ({ page }) => {
+  // /services is the page "All services" points at, so the address never changes and the page is never
+  // rebuilt: only a rule about the click itself can close this panel.
+  await page.goto("/services");
+  const primaryNav = page.locator('nav[aria-label="Primary"]');
+  const services = primaryNav.locator(":scope > details > summary").filter({ hasText: /^Services$/ });
+  const panel = services.locator("xpath=..").locator(":scope > div");
+
+  await services.click();
+  await expect(panel).toBeVisible();
+
+  await panel.getByRole("link", { name: "All services", exact: true }).click();
+  await expect(panel).toBeHidden();
+  await expect(primaryNav.locator("details[open]")).toHaveCount(0);
+});
+
+test("a menu is closed on the page the reader navigated to, and the new header still listens", async ({ page }) => {
+  await page.goto("/");
+  const primaryNav = page.locator('nav[aria-label="Primary"]');
+  const technical = primaryNav.locator(":scope > details > summary").filter({ hasText: /^Technical resources$/ });
+  await technical.click();
+  await technical.locator("xpath=..").getByRole("link", { name: "Blogs", exact: true }).click();
+  await expect(page).toHaveURL(/\/blogs$/);
+
+  const landed = page.locator('nav[aria-label="Primary"]');
+  // The menu the reader used must not travel to the page they arrived on.
+  await expect(landed.locator("details[open]")).toHaveCount(0);
+
+  // The header of the new page is a new component, so this also proves its listeners were put back.
+  const services = landed.locator(":scope > details > summary").filter({ hasText: /^Services$/ });
+  await services.click();
+  await expect(services.locator("xpath=..").locator(":scope > div")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(landed.locator("details[open]")).toHaveCount(0);
+});
+
 test("Technical resources opens a menu of Insights, Blogs, Case Studies and White Papers", async ({ page }) => {
   await page.goto("/");
   const primaryNav = page.locator('nav[aria-label="Primary"]');
